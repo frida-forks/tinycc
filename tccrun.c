@@ -522,7 +522,7 @@ static int protect_pages(void *ptr, unsigned long length, int mode)
 #elif defined TCC_TARGET_NO_OS
     /* left to the embedder */
 #else
-    static const unsigned char protect[] = {
+    static const int protect[] = {
         PROT_READ | PROT_EXEC,
         PROT_READ,
         PROT_READ | PROT_WRITE,
