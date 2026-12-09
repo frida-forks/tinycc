@@ -4472,6 +4472,12 @@ static int in_range(long long n, int t)
     return n >= -(long long)m - 1 && n <= (long long)m;
 }
 
+#if defined TCC_TARGET_PE && defined _MSC_VER
+# define ENUM_TYPES_FOLLOW_MSVC 1
+#else
+# define ENUM_TYPES_FOLLOW_MSVC 0
+#endif
+
 /* enum/struct/union declaration. u is VT_ENUM/VT_STRUCT/VT_UNION */
 static void struct_decl(CType *type, int u)
 {
@@ -4584,7 +4590,8 @@ do_decl:
             if (nl >= 0) {
                 if (pl != (unsigned)pl)
                     t.t = (LONG_SIZE==8 ? VT_LLONG|VT_LONG : VT_LLONG);
-                t.t |= VT_UNSIGNED;
+                if (!(ENUM_TYPES_FOLLOW_MSVC && pl == (int)pl))
+                    t.t |= VT_UNSIGNED;
             } else if (pl != (int)pl || nl != (int)nl)
                 t.t = (LONG_SIZE==8 ? VT_LLONG|VT_LONG : VT_LLONG);
 
