@@ -1001,6 +1001,8 @@ struct TCCState {
     const char *run_stdin; /* custom stdin file for run_main */
 #ifdef _WIN64
     void *run_function_table; /* unwind data */
+    addr_t run_pdata_addr; /* RUNTIME_FUNCTION entries from tcc_relocate_ex() */
+    unsigned run_pdata_count;
 #endif
     struct TCCState *next;
     struct rt_context *rc; /* pointer to backtrace info block */

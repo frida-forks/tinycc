@@ -459,7 +459,13 @@ redo:
     }
     if (copy == 3) {
 #ifdef _WIN64
-        s1->run_function_table = win64_add_function_table(s1);
+        if (s1->uw_pdata) {
+            s1->run_pdata_addr = s1->uw_pdata->sh_addr;
+            s1->run_pdata_count = s1->uw_pdata->data_offset / sizeof (RUNTIME_FUNCTION);
+            s1->uw_pdata = NULL;
+        }
+        if (mem == (addr_t)s1->run_ptr)
+            s1->run_function_table = win64_add_function_table(s1);
 #endif
         /* remove local symbols and free sections except symtab */
         cleanup_symbols(s1);
@@ -485,6 +491,17 @@ LIBTCCAPI void *tcc_get_mem_range(TCCState *s1, int prot, size_t *size)
 {
     *size = s1->run_mem_size[prot];
     return (void*)(uintptr_t)s1->run_mem_addr[prot];
+}
+
+LIBTCCAPI void *tcc_get_function_table(TCCState *s1, size_t *count)
+{
+#ifdef _WIN64
+    *count = s1->run_pdata_count;
+    return (void*)(uintptr_t)s1->run_pdata_addr;
+#else
+    *count = 0;
+    return NULL;
+#endif
 }
 
 /* ------------------------------------------------------------- */
@@ -535,15 +552,13 @@ static int protect_pages(void *ptr, unsigned long length, int mode)
 #ifdef _WIN64
 static void *win64_add_function_table(TCCState *s1)
 {
-    void *p = NULL;
-    if (s1->uw_pdata) {
-        p = (void*)s1->uw_pdata->sh_addr;
+    void *p = (void*)s1->run_pdata_addr;
+    if (p) {
         RtlAddFunctionTable(
             (RUNTIME_FUNCTION*)p,
-            s1->uw_pdata->data_offset / sizeof (RUNTIME_FUNCTION),
+            s1->run_pdata_count,
             s1->pe_imagebase
             );
-        s1->uw_pdata = NULL;
     }
     return p;
 }

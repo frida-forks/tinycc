@@ -113,6 +113,11 @@ LIBTCCAPI void *tcc_get_mem_range(TCCState *s1, int prot, size_t *size);
 #define TCC_MEM_RO 1 /* read-only data */
 #define TCC_MEM_RW 2 /* writable data */
 
+/* return the RUNTIME_FUNCTION entries that tcc_relocate_ex() laid out on
+   Win64, as seen by the code, and their number (0 if none).  Embedders that
+   provide the memory register them with RtlAddFunctionTable() themselves. */
+LIBTCCAPI void *tcc_get_function_table(TCCState *s1, size_t *count);
+
 /* return symbol value or NULL if not found */
 LIBTCCAPI void *tcc_get_symbol(TCCState *s, const char *name);
 
