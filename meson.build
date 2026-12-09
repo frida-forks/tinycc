@@ -18,6 +18,7 @@ cdata = configuration_data()
 cdata.set_quoted('TCC_VERSION', meson.project_version())
 cdata.set('CONFIG_TCC_PREDEFS', 1)
 cdata.set('CONFIG_DWARF_VERSION', 4)
+cdata.set('CONFIG_RUNMEM_RO', 2)
 
 tccdir = get_option('prefix') / get_option('libdir') / 'tcc'
 cdata.set_quoted('CONFIG_TCCDIR', tccdir)

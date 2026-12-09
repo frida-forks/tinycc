@@ -106,6 +106,13 @@ LIBTCCAPI int tcc_relocate(TCCState *s1);
    a writable view displaced from the actual executable memory */
 LIBTCCAPI int tcc_relocate_ex(TCCState *s1, void *ptr, size_t ptr_diff);
 
+/* return the memory that tcc_relocate_ex() laid out for protection 'prot'
+   as seen by the code, and its size (0 if none) */
+LIBTCCAPI void *tcc_get_mem_range(TCCState *s1, int prot, size_t *size);
+#define TCC_MEM_RX 0 /* code */
+#define TCC_MEM_RO 1 /* read-only data */
+#define TCC_MEM_RW 2 /* writable data */
+
 /* return symbol value or NULL if not found */
 LIBTCCAPI void *tcc_get_symbol(TCCState *s, const char *name);
 

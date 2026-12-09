@@ -422,6 +422,8 @@ redo:
             offset += length;
         }
         if (copy == 2) { /* set permissions */
+            s1->run_mem_addr[k] = addr;
+            s1->run_mem_size[k] = n ? PAGEALIGN(n) : 0;
             if (n == 0) /* no data  */
                 continue;
 #ifdef CONFIG_SELINUX
@@ -477,6 +479,12 @@ redo:
 #endif
     relocate_sections(s1);
     goto redo;
+}
+
+LIBTCCAPI void *tcc_get_mem_range(TCCState *s1, int prot, size_t *size)
+{
+    *size = s1->run_mem_size[prot];
+    return (void*)(uintptr_t)s1->run_mem_addr[prot];
 }
 
 /* ------------------------------------------------------------- */
