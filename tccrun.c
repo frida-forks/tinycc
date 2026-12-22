@@ -1355,6 +1355,9 @@ static void rt_getcontext(ucontext_t *uc, rt_frame *rc)
 #elif defined(__aarch64__) && defined(__OpenBSD__)
     rc->ip = uc->sc_elr;
     rc->fp = uc->sc_x[29];
+#elif defined(__aarch64__) && defined(__QNX__)
+    rc->ip = uc->uc_mcontext.cpu.elr;
+    rc->fp = uc->uc_mcontext.cpu.gpr[AARCH64_REG_X29];
 #elif defined(__aarch64__)
     rc->ip = uc->uc_mcontext.pc;
     rc->fp = uc->uc_mcontext.regs[29];
